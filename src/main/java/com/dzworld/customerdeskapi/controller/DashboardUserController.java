@@ -20,7 +20,7 @@ public class DashboardUserController {
     // =========================
     // ✅ CREATE
     // =========================
-    @PostMapping("/addDashbordUser")
+    @PostMapping("/addDashboardUser")
     public ResponseEntity<DashboardUserResponse> createUser(
             @Valid @RequestBody DashboardUserRequest request) {
 

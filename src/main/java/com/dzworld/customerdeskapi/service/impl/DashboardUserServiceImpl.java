@@ -102,9 +102,28 @@ public class DashboardUserServiceImpl implements DashboardUserService {
             throw new RuntimeException("Email already exists");
         }
 
+        // Update dashboard_user fields
         user.setEmail(request.getEmail());
         user.setCustomerDashboardAccess(request.getCustomerDashboardAccess());
         user.setAccessType(request.getAccessType());
+
+        // Update dashboard_user_auth_details fields
+        DashboardUserAuthDetails authDetails = user.getAuthDetails();
+        if (authDetails == null) {
+            authDetails = new DashboardUserAuthDetails();
+            authDetails.setDashboardUser(user);
+            user.setAuthDetails(authDetails);
+        }
+
+        if (request.getFirstName() != null) {
+            authDetails.setFirstName(request.getFirstName());
+        }
+        if (request.getLastName() != null) {
+            authDetails.setLastName(request.getLastName());
+        }
+        if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {
+            authDetails.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
 
         repository.save(user);
 
@@ -121,12 +140,17 @@ public class DashboardUserServiceImpl implements DashboardUserService {
     }
 
     private DashboardUserResponse mapToResponse(DashboardUser user) {
+        DashboardUserAuthDetails authDetails = user.getAuthDetails();
+        
         return new DashboardUserResponse(
                 user.getUserId(),
-                user.getId(),
+                null, // Don't include database ID
                 user.getEmail(),
                 user.getCustomerDashboardAccess(),
-                user.getAccessType()
+                user.getAccessType(),
+                authDetails != null ? authDetails.getFirstName() : null,
+                authDetails != null ? authDetails.getLastName() : null,
+                authDetails != null ? authDetails.getRegistered() : false
         );
     }
 }

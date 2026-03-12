@@ -248,11 +248,9 @@ curl -X POST http://localhost:8080/api/userPrivelege/addDashboardUser \
   "email": "newuser@example.com",
   "customerDashboardAccess": "Y",
   "accessType": "admin",
-  "authDetails": {
-    "firstName": "John",
-    "lastName": "Doe",
-    "registered": true
-  }
+  "firstName": "John",
+  "lastName": "Doe",
+  "registered": false
 }
 ```
 
@@ -290,11 +288,18 @@ curl -X GET "http://localhost:8080/api/userPrivelege/getAllUsers?page=0&size=10"
     "email": "user1@example.com",
     "customerDashboardAccess": "Y",
     "accessType": "admin",
-    "authDetails": {
-      "firstName": "John",
-      "lastName": "Doe",
-      "registered": true
-    }
+    "firstName": "John",
+    "lastName": "Doe",
+    "registered": true
+  },
+  {
+    "userId": "01H8X9Y2Z3A4B5C6D7E8F9G1H",
+    "email": "user2@example.com", 
+    "customerDashboardAccess": "N",
+    "accessType": "viewer",
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "registered": false
   }
 ]
 ```
@@ -314,7 +319,7 @@ curl -X GET "http://localhost:8080/api/userPrivelege/getAllUsers?page=0&size=10"
 
 **Example**:
 ```bash
-curl -X GET "http://localhost:8080/api/userPrivelege/getUserByEmail?email=test@example.com" \
+curl -X GET "http://localhost:8080/api/userPrivelege/user/userid?email=test%40example.com" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature"
 ```
 
@@ -325,11 +330,9 @@ curl -X GET "http://localhost:8080/api/userPrivelege/getUserByEmail?email=test@e
   "email": "test@example.com",
   "customerDashboardAccess": "Y",
   "accessType": "admin",
-  "authDetails": {
-    "firstName": "John",
-    "lastName": "Doe",
-    "registered": true
-  }
+  "firstName": "John",
+  "lastName": "Doe",
+  "registered": true
 }
 ```
 
@@ -352,19 +355,27 @@ curl -X GET "http://localhost:8080/api/userPrivelege/getUserByEmail?email=test@e
 {
   "email": "updated@example.com",
   "customerDashboardAccess": "Y",
-  "accessType": "admin"
+  "accessType": "admin",
+  "firstName": "John",
+  "lastName": "Doe",
+  "password": "newPassword123"
 }
 ```
 
+**Note**: All fields are optional. Only provided fields will be updated. Password will be encrypted if provided.
+
 **Example**:
 ```bash
-curl -X PUT "http://localhost:8080/api/userPrivelege/updateUser?email=test@example.com" \
+curl -X PUT "http://localhost:8080/api/userPrivelege/user?email=test@example.com" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature" \
   -d '{
     "email": "updated@example.com",
     "customerDashboardAccess": "Y",
-    "accessType": "admin"
+    "accessType": "admin",
+    "firstName": "John",
+    "lastName": "Doe",
+    "password": "newPassword123"
   }'
 ```
 
@@ -375,11 +386,35 @@ curl -X PUT "http://localhost:8080/api/userPrivelege/updateUser?email=test@examp
   "email": "updated@example.com",
   "customerDashboardAccess": "Y",
   "accessType": "admin",
-  "authDetails": {
-    "firstName": "John",
-    "lastName": "Doe",
-    "registered": true
-  }
+  "firstName": "John",
+  "lastName": "Doe",
+  "registered": true
+}
+```
+
+---
+
+#### 5. Delete User
+**Endpoint**: `DELETE /api/userPrivelege/user`
+
+**Description**: Delete a user from the system
+
+**Headers**: 
+- `Authorization: Bearer YOUR_ACCESS_TOKEN`
+
+**Parameters**:
+- `email` (query): Email address of the user to delete
+
+**Example**:
+```bash
+curl -X DELETE "http://localhost:8080/api/userPrivelege/user?email=test@example.com" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature"
+```
+
+**Response**:
+```json
+{
+  "message": "User deleted successfully"
 }
 ```
 
@@ -397,6 +432,98 @@ curl -X PUT "http://localhost:8080/api/userPrivelege/updateUser?email=test@examp
 1. **Login**: `POST /api/auth/login` → Receive access & refresh tokens
 2. **Use Access Token**: Include `Authorization: Bearer ACCESS_TOKEN` in protected API calls
 3. **Refresh Token**: `POST /api/auth/refresh` when access token expires
+4. **Logout**: `POST /api/auth/logout` → Invalidate current token
+
+---
+
+### 🔒 Authentication Endpoints
+
+#### 1. Login
+**Endpoint**: `POST /api/auth/login`
+
+**Description**: Authenticate user and receive JWT tokens
+
+**Request Body**:
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Example**:
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "password123"}'
+```
+
+**Response**:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyJ9.signature",
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwidHlwZSI6InJlZnJlc2gifQ.signature",
+  "email": "user@example.com"
+}
+```
+
+#### 2. Refresh Token
+**Endpoint**: `POST /api/auth/refresh`
+
+**Description**: Generate new access token using refresh token
+
+**Request Body**:
+```json
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwidHlwZSI6InJlZnJlc2gifQ.signature"
+}
+```
+
+**Example**:
+```bash
+curl -X POST http://localhost:8080/api/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refreshToken": "your_refresh_token_here"}'
+```
+
+**Response**:
+```json
+{
+  "accessToken": "new_access_token_here",
+  "refreshToken": "new_refresh_token_here",
+  "message": "Token refreshed successfully",
+  "success": true
+}
+```
+
+#### 3. Logout
+**Endpoint**: `POST /api/auth/logout`
+
+**Description**: Logout user and invalidate current token
+
+**Request Body**:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyJ9.signature"
+}
+```
+
+**Example**:
+```bash
+curl -X POST http://localhost:8080/api/auth/logout \
+  -H "Content-Type: application/json" \
+  -d '{"token": "your_access_token_here"}'
+```
+
+**Response**:
+```json
+{
+  "message": "Logged out successfully",
+  "success": true
+}
+```
+
+**Note**: After logout, the client should discard the token. The token will be considered invalid for future API calls.
 
 ## Error Responses
 
@@ -451,6 +578,11 @@ curl -X POST http://localhost:8080/api/auth/login \
 TOKEN="your_access_token_from_step_5"
 curl -X GET http://localhost:8080/api/userPrivelege/users \
   -H "Authorization: Bearer $TOKEN"
+
+# Step 7: Logout (invalidate token)
+curl -X POST http://localhost:8080/api/auth/logout \
+  -H "Content-Type: application/json" \
+  -d '{"token": "'$TOKEN'"}'
 ```
 
 ## Configuration

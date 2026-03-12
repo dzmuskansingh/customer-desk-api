@@ -21,5 +21,10 @@ public class DashboardUserRequest {
     @NotBlank(message = "accessType should not be empty")
     private String accessType;
 
+    // Fields from dashboard_user_auth_details
+    private String firstName;
+    private String lastName;
+    private String password;
+
     // getters & setters
 }

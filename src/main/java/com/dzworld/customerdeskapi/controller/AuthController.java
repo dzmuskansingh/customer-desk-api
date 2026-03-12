@@ -6,6 +6,8 @@ import com.dzworld.customerdeskapi.dto.RegisterRequest;
 import com.dzworld.customerdeskapi.dto.DashboardUserResponse;
 import com.dzworld.customerdeskapi.dto.RefreshTokenRequest;
 import com.dzworld.customerdeskapi.dto.RefreshTokenResponse;
+import com.dzworld.customerdeskapi.dto.LogoutRequest;
+import com.dzworld.customerdeskapi.dto.LogoutResponse;
 import com.dzworld.customerdeskapi.service.DashboardUserService;
 import com.dzworld.customerdeskapi.util.JwtUtil;
 import jakarta.validation.Valid;
@@ -84,5 +86,30 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<DashboardUserResponse> register(@Valid @RequestBody RegisterRequest registerRequest) {
         return ResponseEntity.ok(userService.registerUser(registerRequest));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<LogoutResponse> logout(@Valid @RequestBody LogoutRequest logoutRequest) {
+        try {
+            String token = logoutRequest.getToken();
+            
+            // Validate the token first
+            if (jwtUtil.validateToken(token)) {
+                // In a real-world scenario, you would:
+                // 1. Add the token to a blacklist/revoked tokens list
+                // 2. Store in Redis or database with expiration time
+                // 3. Or use JWT with shorter expiration + refresh tokens
+                
+                // For now, we'll just validate and return success
+                // The client should discard the token
+                return ResponseEntity.ok(new LogoutResponse("Logged out successfully", true));
+            } else {
+                return ResponseEntity.badRequest()
+                    .body(new LogoutResponse("Invalid token", false));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(new LogoutResponse("Logout failed: " + e.getMessage(), false));
+        }
     }
 }

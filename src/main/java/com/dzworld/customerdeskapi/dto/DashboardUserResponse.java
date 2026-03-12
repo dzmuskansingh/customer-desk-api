@@ -5,20 +5,27 @@ import lombok.Getter;
 public class DashboardUserResponse {
 
     private String userId;
-    private Integer id;
     private String email;
     private String customerDashboardAccess;
     private String accessType;
+    private String firstName;
+    private String lastName;
+    private Boolean registered;
 
     // constructor
     public DashboardUserResponse(String userId, Integer id, String email,
                                  String customerDashboardAccess,
-                                 String accessType) {
+                                 String accessType,
+                                 String firstName,
+                                 String lastName,
+                                 Boolean registered) {
         this.userId = userId;
-        this.id = id;
         this.email = email;
         this.customerDashboardAccess = customerDashboardAccess;
         this.accessType = accessType;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.registered = registered;
     }
 
     // getters
