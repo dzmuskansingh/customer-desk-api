@@ -40,8 +40,15 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth ->
                         auth
-                                .anyRequest().permitAll()
+                                .requestMatchers("/api/email/check").permitAll()
+                                .requestMatchers("/api/otp/send").permitAll()
+                                .requestMatchers("/api/otp/verify").permitAll()
+                                .requestMatchers("/api/registration/complete").permitAll()
+                                .requestMatchers("/login").permitAll()
+                                .requestMatchers("/api/auth/**").permitAll()
+                                .anyRequest().authenticated()
                 )
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .headers(headers -> headers.frameOptions().disable());
 
         return http.build();

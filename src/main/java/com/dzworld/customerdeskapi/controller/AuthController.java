@@ -4,6 +4,8 @@ import com.dzworld.customerdeskapi.dto.LoginRequest;
 import com.dzworld.customerdeskapi.dto.LoginResponse;
 import com.dzworld.customerdeskapi.dto.RegisterRequest;
 import com.dzworld.customerdeskapi.dto.DashboardUserResponse;
+import com.dzworld.customerdeskapi.dto.RefreshTokenRequest;
+import com.dzworld.customerdeskapi.dto.RefreshTokenResponse;
 import com.dzworld.customerdeskapi.service.DashboardUserService;
 import com.dzworld.customerdeskapi.util.JwtUtil;
 import jakarta.validation.Valid;
@@ -40,11 +42,42 @@ public class AuthController {
             );
 
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            String token = jwtUtil.generateToken(userDetails);
+            String accessToken = jwtUtil.generateTokenWithRefresh(userDetails.getUsername());
+            String refreshToken = jwtUtil.generateRefreshToken(userDetails.getUsername());
 
-            return ResponseEntity.ok(new LoginResponse(token, userDetails.getUsername()));
+            return ResponseEntity.ok(new LoginResponse(accessToken, refreshToken, userDetails.getUsername()));
         } catch (BadCredentialsException e) {
             throw new BadCredentialsException("Invalid email or password");
+        }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<RefreshTokenResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
+        try {
+            String refreshToken = request.getRefreshToken();
+            
+            // Validate refresh token
+            try {
+                jwtUtil.extractUsername(refreshToken); // This will throw exception if token is invalid
+            } catch (Exception e) {
+                return ResponseEntity.badRequest()
+                    .body(new RefreshTokenResponse(null, null, "Invalid refresh token", false));
+            }
+            
+            if (!jwtUtil.isRefreshToken(refreshToken)) {
+                return ResponseEntity.badRequest()
+                    .body(new RefreshTokenResponse(null, null, "Invalid refresh token", false));
+            }
+            
+            String username = jwtUtil.extractUsername(refreshToken);
+            String newAccessToken = jwtUtil.generateTokenWithRefresh(username);
+            String newRefreshToken = jwtUtil.generateRefreshToken(username);
+            
+            return ResponseEntity.ok(new RefreshTokenResponse(newAccessToken, newRefreshToken, "Token refreshed successfully", true));
+            
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(new RefreshTokenResponse(null, null, "Failed to refresh token: " + e.getMessage(), false));
         }
     }
 
