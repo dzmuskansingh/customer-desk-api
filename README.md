@@ -213,7 +213,7 @@ curl -X POST http://localhost:8080/api/auth/refresh \
 ### 🔒 Protected Endpoints (JWT Required)
 
 #### 1. Add Dashboard User
-**Endpoint**: `POST /api/userPrivelege/addDashbordUser`
+**Endpoint**: `POST /api/userPrivelege/addDashboardUser`
 
 **Description**: Create a new dashboard user
 
@@ -231,7 +231,7 @@ curl -X POST http://localhost:8080/api/auth/refresh \
 
 **Example**:
 ```bash
-curl -X POST http://localhost:8080/api/userPrivelege/addDashbordUser \
+curl -X POST http://localhost:8080/api/userPrivelege/addDashboardUser \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature" \
   -d '{
@@ -259,16 +259,26 @@ curl -X POST http://localhost:8080/api/userPrivelege/addDashbordUser \
 ---
 
 #### 2. Get All Dashboard Users
-**Endpoint**: `GET /api/userPrivelege/getAllDashbordUser`
+**Endpoint**: `GET /api/userPrivelege/users`
 
-**Description**: Retrieve all dashboard users
+**Description**: Retrieve all dashboard users with pagination
 
 **Headers**: 
 - `Authorization: Bearer YOUR_ACCESS_TOKEN`
 
+**Parameters**:
+- `page` (query, optional): Page number (default: 0)
+- `size` (query, optional): Page size (default: 5)
+
 **Example**:
 ```bash
-curl -X GET http://localhost:8080/api/userPrivelege/getAllDashbordUser \
+curl -X GET http://localhost:8080/api/userPrivelege/getAllUsers \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature"
+```
+
+**With Pagination**:
+```bash
+curl -X GET "http://localhost:8080/api/userPrivelege/getAllUsers?page=0&size=10" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature"
 ```
 
@@ -287,6 +297,90 @@ curl -X GET http://localhost:8080/api/userPrivelege/getAllDashbordUser \
     }
   }
 ]
+```
+
+---
+
+#### 3. Get User by Email
+**Endpoint**: `GET /api/userPrivelege/user/userid`
+
+**Description**: Retrieve a specific user by email
+
+**Headers**: 
+- `Authorization: Bearer YOUR_ACCESS_TOKEN`
+
+**Parameters**:
+- `email` (query): Email address of the user
+
+**Example**:
+```bash
+curl -X GET "http://localhost:8080/api/userPrivelege/getUserByEmail?email=test@example.com" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature"
+```
+
+**Response**:
+```json
+{
+  "userId": "01H8X9Y2Z3A4B5C6D7E8F9G0H",
+  "email": "test@example.com",
+  "customerDashboardAccess": "Y",
+  "accessType": "admin",
+  "authDetails": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "registered": true
+  }
+}
+```
+
+---
+
+#### 4. Update User
+**Endpoint**: `PUT /api/userPrivelege/user`
+
+**Description**: Update an existing user's details
+
+**Headers**: 
+- `Authorization: Bearer YOUR_ACCESS_TOKEN`
+- `Content-Type: application/json`
+
+**Parameters**:
+- `email` (query): Email address of the user to update
+
+**Request Body**:
+```json
+{
+  "email": "updated@example.com",
+  "customerDashboardAccess": "Y",
+  "accessType": "admin"
+}
+```
+
+**Example**:
+```bash
+curl -X PUT "http://localhost:8080/api/userPrivelege/updateUser?email=test@example.com" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0QGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImxhc3RBY3Rpdml0eSI6MTY0NjY2NjY2NjY2Nn0.signature" \
+  -d '{
+    "email": "updated@example.com",
+    "customerDashboardAccess": "Y",
+    "accessType": "admin"
+  }'
+```
+
+**Response**:
+```json
+{
+  "userId": "01H8X9Y2Z3A4B5C6D7E8F9G0H",
+  "email": "updated@example.com",
+  "customerDashboardAccess": "Y",
+  "accessType": "admin",
+  "authDetails": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "registered": true
+  }
+}
 ```
 
 ---
@@ -355,7 +449,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 # Step 6: Use access token for protected API
 TOKEN="your_access_token_from_step_5"
-curl -X GET http://localhost:8080/api/userPrivelege/getAllDashbordUser \
+curl -X GET http://localhost:8080/api/userPrivelege/users \
   -H "Authorization: Bearer $TOKEN"
 ```
 
