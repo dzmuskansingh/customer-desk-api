@@ -4,6 +4,7 @@ import com.dzworld.customerdeskapi.entity.Otp;
 import com.dzworld.customerdeskapi.repository.OtpRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,7 @@ public class OtpService {
         return String.format("%06d", random.nextInt(1000000));
     }
 
+    @Transactional
     public void sendOtp(String email) {
         // Mark all existing OTPs for this email as used
         otpRepository.markAllOtpsAsUsed(email);
@@ -59,6 +61,7 @@ public class OtpService {
         return true;
     }
 
+    @Transactional
     public void cleanupExpiredOtps() {
         otpRepository.deleteExpiredOtps();
     }
