@@ -7,6 +7,8 @@ public interface DashboardUserService {
 
     DashboardUserResponse createUser(DashboardUserRequest request);
 
+    DashboardUserResponse registerUser(RegisterRequest request);
+
     DashboardUserResponse getUserByEmail(String email);
 
     Page<DashboardUserResponse> getAllUsers(int page, int size);

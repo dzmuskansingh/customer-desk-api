@@ -7,7 +7,10 @@ import com.dzworld.customerdeskapi.exception.ResourceNotFoundException;
 import com.dzworld.customerdeskapi.repository.DashboardUserRepository;
 import com.dzworld.customerdeskapi.service.DashboardUserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,6 +18,9 @@ public class DashboardUserServiceImpl implements DashboardUserService {
 
     @Autowired
     private DashboardUserRepository repository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public DashboardUserResponse createUser(DashboardUserRequest request) {
@@ -33,6 +39,33 @@ public class DashboardUserServiceImpl implements DashboardUserService {
         authDetails.setDashboardUser(user);
         authDetails.setRegistered(false);
         // Other fields (firstName, lastName, password) will be null/empty as requested
+        
+        user.setAuthDetails(authDetails);
+
+        repository.save(user);
+
+        return mapToResponse(user);
+    }
+
+    @Override
+    public DashboardUserResponse registerUser(RegisterRequest request) {
+
+        if (repository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
+
+        DashboardUser user = new DashboardUser();
+        user.setEmail(request.getEmail());
+        user.setCustomerDashboardAccess(request.getCustomerDashboardAccess());
+        user.setAccessType(request.getAccessType());
+
+        // Create corresponding auth details entry with password
+        DashboardUserAuthDetails authDetails = new DashboardUserAuthDetails();
+        authDetails.setDashboardUser(user);
+        authDetails.setRegistered(true);
+        authDetails.setFirstName(request.getFirstName());
+        authDetails.setLastName(request.getLastName());
+        authDetails.setPassword(passwordEncoder.encode(request.getPassword()));
         
         user.setAuthDetails(authDetails);
 
