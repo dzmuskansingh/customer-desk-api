@@ -23,12 +23,16 @@ public class EmailCheckController {
         Optional<DashboardUser> userOpt = userRepository.findByEmail(email);
         
         if (userOpt.isEmpty()) {
-            return ResponseEntity.ok("do not exist");
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "do not exist");
+            return ResponseEntity.ok(response);
         }
         
         DashboardUserAuthDetails authDetails = userOpt.get().getAuthDetails();
         if (authDetails == null) {
-            return ResponseEntity.ok("do not exist");
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "do not exist");
+            return ResponseEntity.ok(response);
         }
         
         Map<String, Object> response = new HashMap<>();

@@ -30,9 +30,11 @@ curl -X GET "http://localhost:8080/api/email/check?email=test@example.com"
 
 **Response**:
 ```json
-"do not exist"
+{
+  "message": "do not exist"
+}
 ```
-or
+**If email exists**:
 ```json
 {
   "email": "test@example.com",
