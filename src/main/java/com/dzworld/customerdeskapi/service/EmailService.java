@@ -16,7 +16,7 @@ public class EmailService {
         message.setTo(to);
         message.setSubject("Your OTP Verification Code");
         message.setText("Your One-Time Password (OTP) is: " + otp + "\n\n" +
-                       "This OTP will expire in 5 minutes.\n" +
+                       "This OTP will expire in 2 minutes.\n" +
                        "Please do not share this OTP with anyone.");
         
         mailSender.send(message);

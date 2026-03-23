@@ -28,7 +28,7 @@ public class Otp {
 
     public Otp() {
         this.createdAt = LocalDateTime.now();
-        this.expiresAt = LocalDateTime.now().plusMinutes(5); // OTP expires in 5 minutes
+        this.expiresAt = LocalDateTime.now().plusMinutes(2); // OTP expires in 2 minutes
     }
 
     public Otp(String email, String otpCode) {

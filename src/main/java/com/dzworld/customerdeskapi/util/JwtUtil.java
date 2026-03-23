@@ -19,7 +19,13 @@ public class JwtUtil {
     private String secret;
 
     @Value("${jwt.expiration:2592000000}")
-    private Long expiration; // 30 days in milliseconds
+    private Long expiration; // 30 days in milliseconds (fallback)
+
+    @Value("${jwt.access.expiration:2700000}")
+    private Long accessExpiration; // 45 minutes in milliseconds
+
+    @Value("${jwt.refresh.expiration:604800000}")
+    private Long refreshExpiration; // 7 days in milliseconds
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
@@ -60,9 +66,9 @@ public class JwtUtil {
         return createToken(claims, username);
     }
 
-    private String createToken(Map<String, Object> claims, String subject) {
+    private String createToken(Map<String, Object> claims, String subject, Long tokenExpiration) {
         Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + expiration);
+        Date expiryDate = new Date(now.getTime() + tokenExpiration);
         
         return Jwts.builder()
                 .setClaims(claims)
@@ -71,6 +77,10 @@ public class JwtUtil {
                 .setExpiration(expiryDate)
                 .signWith(getSigningKey())
                 .compact();
+    }
+
+    private String createToken(Map<String, Object> claims, String subject) {
+        return createToken(claims, subject, expiration); // Fallback to old behavior
     }
 
     public Boolean validateToken(String token, UserDetails userDetails) {
@@ -89,14 +99,14 @@ public class JwtUtil {
     public String generateRefreshToken(String username) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("type", "refresh");
-        return createToken(claims, username);
+        return createToken(claims, username, refreshExpiration);
     }
     
     public String generateTokenWithRefresh(String username) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("type", "access");
         claims.put("lastActivity", System.currentTimeMillis());
-        return createToken(claims, username);
+        return createToken(claims, username, accessExpiration);
     }
     
     public long extractLastActivity(String token) {

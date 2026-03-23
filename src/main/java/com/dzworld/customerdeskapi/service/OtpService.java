@@ -20,8 +20,15 @@ public class OtpService {
     private EmailService emailService;
 
     public String generateOtp() {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        StringBuilder otp = new StringBuilder();
         Random random = new Random();
-        return String.format("%06d", random.nextInt(1000000));
+        
+        for (int i = 0; i < 6; i++) {
+            otp.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        
+        return otp.toString();
     }
 
     @Transactional
