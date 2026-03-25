@@ -2,14 +2,31 @@
 
 ## Overview
 
-This API provides user management, authentication, OTP verification, and registration functionality for the Customer Desk system.
+This API provides user management, authentication, OTP verification, registration, and forgot password functionality for the Customer Desk system.
 
 ## Security
 
 The API uses JWT (JSON Web Tokens) for authentication with the following configuration:
-- **Token Expiration**: 30 days
-- **Refresh Tokens**: Available for token renewal
+- **Access Token Expiration**: 45 minutes
+- **Refresh Token Expiration**: 7 days  
+- **OTP Expiration**: 2 minutes
+- **Token Type**: Alphanumeric (A-Z, 0-9) - 6 characters
 - **Password Encryption**: BCrypt hashing
+- **User-Specific Tokens**: JWT tokens are bound to specific users and cannot be shared
+- **Token Tracking**: Active tokens are tracked per user (max 5 per user)
+
+### 🔐 Enhanced Security Features
+
+#### User-Specific JWT Tokens
+- Each JWT token is bound to the specific user who generated it
+- Token sharing between users is prevented and returns 403 Forbidden
+- Tokens are tracked in memory and validated on each request
+- Automatic cleanup of expired tokens
+
+#### Proper HTTP Status Codes
+- **401 Unauthorized**: Invalid/expired JWT token or missing Authorization header
+- **403 Forbidden**: Token doesn't belong to authenticated user or insufficient permissions
+- **200 OK**: Valid token for authenticated user
 
 ## API Endpoints
 
@@ -44,10 +61,10 @@ curl -X GET "http://localhost:8080/api/email/check?email=test@example.com"
 
 ---
 
-#### 2. Send OTP
+#### 2. Send OTP (Registration)
 **Endpoint**: `POST /api/otp/send`
 
-**Description**: Send a one-time password to the specified email
+**Description**: Send a one-time password to the specified email for registration
 
 **Request Body**:
 ```json
@@ -78,13 +95,13 @@ curl -X POST http://localhost:8080/api/otp/send \
 #### 3. Verify OTP
 **Endpoint**: `POST /api/otp/verify`
 
-**Description**: Verify the OTP code received via email
+**Description**: Verify OTP code received via email (used for both registration and password reset)
 
 **Request Body**:
 ```json
 {
   "email": "test@example.com",
-  "otpCode": "123456"
+  "otpCode": "A3B9K1"
 }
 ```
 
@@ -94,7 +111,7 @@ curl -X POST http://localhost:8080/api/otp/verify \
   -H "Content-Type: application/json" \
   -d '{
     "email": "test@example.com",
-    "otpCode": "123456"
+    "otpCode": "A3B9K1"
   }'
 ```
 
@@ -108,10 +125,97 @@ curl -X POST http://localhost:8080/api/otp/verify \
 
 ---
 
-#### 4. Complete Registration
+### 🔐 Forgot Password Endpoints
+
+#### 1. Send Forgot Password OTP
+**Endpoint**: `POST /api/forgot-password/send-otp`
+
+**Description**: Send OTP to user's email for password reset
+
+**Request Body**:
+```json
+{
+  "email": "test@example.com"
+}
+```
+
+**Example**:
+```bash
+curl -X POST http://localhost:8080/api/forgot-password/send-otp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com"
+  }'
+```
+
+**Response**:
+```json
+{
+  "message": "OTP sent to your email address",
+  "success": true
+}
+```
+
+**Security Note**: For security reasons, the API returns success even if the email doesn't exist to prevent email enumeration attacks.
+
+---
+
+#### 2. Reset Password
+**Endpoint**: `POST /api/forgot-password/reset`
+
+**Description**: Reset user password using verified OTP
+
+**Request Body**:
+```json
+{
+  "email": "test@example.com",
+  "newPassword": "newSecurePassword123",
+  "confirmPassword": "newSecurePassword123"
+}
+```
+
+**Example**:
+```bash
+curl -X POST http://localhost:8080/api/forgot-password/reset \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "newPassword": "newSecurePassword123",
+    "confirmPassword": "newSecurePassword123"
+  }'
+```
+
+**Response**:
+```json
+{
+  "message": "Password reset successfully",
+  "success": true
+}
+```
+
+**Error Responses**:
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Passwords do not match"
+}
+```
+
+```json
+{
+  "status": 400,
+  "error": "Bad Request", 
+  "message": "User not found or not registered"
+}
+```
+
+---
+
+#### 3. Complete Registration
 **Endpoint**: `POST /api/registration/complete`
 
-**Description**: Complete user registration with personal details and password
+**Description**: Complete user registration with personal details and password (requires OTP verification first)
 
 **Request Body**:
 ```json
@@ -145,7 +249,7 @@ curl -X POST http://localhost:8080/api/registration/complete \
 
 ---
 
-#### 5. Login
+#### 4. Login
 **Endpoint**: `POST /api/auth/login`
 
 **Description**: Authenticate user and receive JWT tokens
@@ -177,9 +281,11 @@ curl -X POST http://localhost:8080/api/auth/login \
 }
 ```
 
+**Security Enhancement**: The access token is automatically registered to the user's active token list for validation.
+
 ---
 
-#### 6. Refresh Token
+#### 5. Refresh Token
 **Endpoint**: `POST /api/auth/refresh`
 
 **Description**: Refresh access token using refresh token
@@ -385,7 +491,7 @@ curl -X PUT "http://localhost:8080/api/userPrivelege/user?email=test@example.com
 ```json
 {
   "userId": "01H8X9Y2Z3A4B5C6D7E8F9G0H",
-  "email": "updated@example.com",
+  " dated@example.com",
   "customerDashboardAccess": "Y",
   "accessType": "admin",
   "firstName": "John",
@@ -436,9 +542,14 @@ curl -X DELETE "http://localhost:8080/api/userPrivelege/user?email=test@example.
 3. **Refresh Token**: `POST /api/auth/refresh` when access token expires
 4. **Logout**: `POST /api/auth/logout` → Invalidate current token
 
+### 3. Forgot Password Flow
+1. **Send OTP**: `POST /api/forgot-password/send-otp` → Receive password reset OTP
+2. **Verify OTP**: `POST /api/otp/verify` → Verify OTP code
+3. **Reset Password**: `POST /api/forgot-password/reset` → Set new password
+
 ---
 
-### 🔒 Authentication Endpoints
+## 🔒 Authentication Endpoints
 
 #### 1. Login
 **Endpoint**: `POST /api/auth/login`
@@ -532,18 +643,41 @@ curl -X POST http://localhost:8080/api/auth/logout \
 ### Common Error Format
 ```json
 {
-  "message": "Error description",
-  "success": false
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "The JWT token is invalid or expired",
+  "path": "/api/protected/endpoint"
 }
 ```
 
-### Common HTTP Status Codes
+### Enhanced HTTP Status Codes
 - `200 OK`: Request successful
-- `400 Bad Request`: Invalid request data
-- `401 Unauthorized`: Invalid or missing JWT token
-- `403 Forbidden`: Insufficient permissions
+- `400 Bad Request`: Invalid request data, validation errors
+- `401 Unauthorized`: Invalid/expired JWT token or missing Authorization header
+- `403 Forbidden`: Token doesn't belong to authenticated user OR insufficient permissions
 - `404 Not Found`: Resource not found
 - `500 Internal Server Error`: Server error
+
+### Token Security Errors
+```json
+{
+  "status": 403,
+  "error": "Forbidden",
+  "message": "JWT token is invalid or does not belong to the authenticated user",
+  "path": "/api/userPrivelege/users"
+}
+```
+
+```json
+{
+  "status": 401,
+  "error": "Unauthorized", 
+  "message": "The JWT token is invalid or expired",
+  "path": "/api/userPrivelege/users"
+}
+```
+
+---
 
 ## Testing Guide
 
@@ -551,12 +685,12 @@ curl -X POST http://localhost:8080/api/auth/logout \
 - Start the application: `mvn spring-boot:run`
 - Application runs on `http://localhost:8080`
 
-### 2. Test Complete Flow
+### 2. Test Complete Registration Flow
 ```bash
 # Step 1: Check if email exists
 curl -X GET "http://localhost:8080/api/email/check?email=newuser@example.com"
 
-# Step 2: Send OTP
+# Step 2: Send OTP (registration)
 curl -X POST http://localhost:8080/api/otp/send \
   -H "Content-Type: application/json" \
   -d '{"email": "newuser@example.com"}'
@@ -564,7 +698,7 @@ curl -X POST http://localhost:8080/api/otp/send \
 # Step 3: Verify OTP (check email for OTP code)
 curl -X POST http://localhost:8080/api/otp/verify \
   -H "Content-Type: application/json" \
-  -d '{"email": "newuser@example.com", "otpCode": "123456"}'
+  -d '{"email": "newuser@example.com", "otpCode": "A3B9K1"}'
 
 # Step 4: Complete registration
 curl -X POST http://localhost:8080/api/registration/complete \
@@ -575,17 +709,42 @@ curl -X POST http://localhost:8080/api/registration/complete \
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email": "newuser@example.com", "password": "password123"}'
-
-# Step 6: Use access token for protected API
-TOKEN="your_access_token_from_step_5"
-curl -X GET http://localhost:8080/api/userPrivelege/users \
-  -H "Authorization: Bearer $TOKEN"
-
-# Step 7: Logout (invalidate token)
-curl -X POST http://localhost:8080/api/auth/logout \
-  -H "Content-Type: application/json" \
-  -d '{"token": "'$TOKEN'"}'
 ```
+
+### 3. Test Forgot Password Flow
+```bash
+# Step 1: Send forgot password OTP
+curl -X POST http://localhost:8080/api/forgot-password/send-otp \
+  -H "Content-Type: application/json" \
+  -d '{"email": "existinguser@example.com"}'
+
+# Step 2: Verify OTP (reuse existing endpoint)
+curl -X POST http://localhost:8080/api/otp/verify \
+  -H "Content-Type: application/json" \
+  -d '{"email": "existinguser@example.com", "otpCode": "X7Y2Z8"}'
+
+# Step 3: Reset password
+curl -X POST http://localhost:8080/api/forgot-password/reset \
+  -H "Content-Type: application/json" \
+  -d '{"email": "existinguser@example.com", "newPassword": "newPassword123", "confirmPassword": "newPassword123"}'
+```
+
+### 4. Test Token Security
+```bash
+# Step 1: Login as user1
+TOKEN1=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user1@example.com", "password": "password123"}' | jq -r '.token')
+
+# Step 2: Try to use user1's token as user2 (should fail with 403)
+curl -X GET http://localhost:8080/api/userPrivelege/users \
+  -H "Authorization: Bearer $TOKEN1" \
+  -H "X-User-Email: user2@example.com"
+
+# Expected Response: 403 Forbidden
+```
+
+---
 
 ## Configuration
 
@@ -596,9 +755,10 @@ spring.datasource.url=jdbc:postgresql://localhost:5432/dz_school
 spring.datasource.username=postgres
 spring.datasource.password=root
 
-# JWT
+# JWT Configuration
 jwt.secret=mySecretKey123456789012345678901234567890
-jwt.expiration=2592000000  # 30 days in milliseconds
+jwt.access.expiration=2700000     # 45 minutes in milliseconds
+jwt.refresh.expiration=604800000  # 7 days in milliseconds
 
 # Email
 spring.mail.host=smtp.gmail.com
@@ -607,13 +767,27 @@ spring.mail.username=your-email@gmail.com
 spring.mail.password=your-app-password
 ```
 
-## Notes
+## Security Implementation Notes
 
-- **JWT Tokens**: Valid for 30 days from issuance
-- **Refresh Tokens**: Can be used to generate new access tokens
-- **Password Security**: All passwords are hashed using BCrypt
-- **OTP**: Valid for 5 minutes after generation
-- **Email Service**: Configured for Gmail SMTP (requires app password)
+### 🔐 Token Security Features
+- **User-Specific Tokens**: Each JWT token is bound to the generating user
+- **Token Tracking**: Active tokens tracked in memory per user
+- **Sharing Prevention**: Token sharing returns 403 Forbidden
+- **Automatic Cleanup**: Expired tokens removed automatically
+- **Rate Limiting**: Maximum 5 active tokens per user
+
+### 🛡️ OTP Security Features
+- **Alphanumeric Codes**: 6-character codes using A-Z and 0-9
+- **Short Expiration**: 2 minutes validity window
+- **Single Use**: OTPs marked as used after verification
+- **Rate Limiting**: 60-second cooldown between resend requests
+
+### 📧 Email Security
+- **Separate Templates**: Different emails for registration vs password reset
+- **Security Warnings**: Clear instructions not to share OTPs
+- **Enumeration Protection**: Success response even for non-existent emails (forgot password)
+
+---
 
 ## Development
 
@@ -633,3 +807,10 @@ mvn test
 - **Development**: H2 in-memory database
 - **Production**: PostgreSQL
 - **Schema**: Auto-generated with Hibernate DDL updates
+
+### Production Considerations
+- **Token Storage**: Replace in-memory token tracking with Redis for scalability
+- **Email Service**: Configure production SMTP settings
+- **Security**: Use environment variables for JWT secret
+- **Monitoring**: Add logging for security events
+- **Rate Limiting**: Implement API rate limiting

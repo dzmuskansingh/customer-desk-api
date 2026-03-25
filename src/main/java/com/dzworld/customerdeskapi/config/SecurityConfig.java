@@ -43,6 +43,7 @@ public class SecurityConfig {
                                 .requestMatchers("/api/email/check").permitAll()
                                 .requestMatchers("/api/otp/send").permitAll()
                                 .requestMatchers("/api/otp/verify").permitAll()
+                                .requestMatchers("/api/forgot-password/**").permitAll()
                                 .requestMatchers("/api/registration/complete").permitAll()
                                 .requestMatchers("/login").permitAll()
                                 .requestMatchers("/api/auth/**").permitAll()

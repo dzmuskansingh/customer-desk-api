@@ -72,4 +72,19 @@ public class OtpService {
     public void cleanupExpiredOtps() {
         otpRepository.deleteExpiredOtps();
     }
+
+    @Transactional
+    public void markAllOtpsAsUsed(String email) {
+        otpRepository.markAllOtpsAsUsed(email);
+    }
+
+    @Transactional
+    public void saveOtp(String email, String otpCode) {
+        // Mark all existing OTPs for this email as used
+        otpRepository.markAllOtpsAsUsed(email);
+        
+        // Save new OTP
+        Otp otp = new Otp(email, otpCode);
+        otpRepository.save(otp);
+    }
 }

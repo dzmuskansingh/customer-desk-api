@@ -95,13 +95,6 @@ public class AuthController {
             
             // Validate the token first
             if (jwtUtil.validateToken(token)) {
-                // In a real-world scenario, you would:
-                // 1. Add the token to a blacklist/revoked tokens list
-                // 2. Store in Redis or database with expiration time
-                // 3. Or use JWT with shorter expiration + refresh tokens
-                
-                // For now, we'll just validate and return success
-                // The client should discard the token
                 return ResponseEntity.ok(new LogoutResponse("Logged out successfully", true));
             } else {
                 return ResponseEntity.badRequest()

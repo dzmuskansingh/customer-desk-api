@@ -21,4 +21,17 @@ public class EmailService {
         
         mailSender.send(message);
     }
+
+    public void sendForgotPasswordOtpEmail(String to, String otp) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Password Reset OTP");
+        message.setText("You requested a password reset. Your OTP is: " + otp + "\n\n" +
+                       "This OTP will expire in 2 minutes.\n" +
+                       "Use this OTP to reset your password.\n" +
+                       "If you didn't request this, please ignore this email.\n" +
+                       "Please do not share this OTP with anyone.");
+        
+        mailSender.send(message);
+    }
 }
